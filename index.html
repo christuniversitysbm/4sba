@@ -458,6 +458,8 @@
   </div>
 
   <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxuY6Y5g4x8vev5TxIUT1z-G6taBlOQSFe3E98Su3qDX04nWfXT9jT7Z1k8gUbsJtC2/exec";
+
     function setLoading(isLoading) {
       const btn = document.getElementById('searchBtn');
       const spinner = document.getElementById('spinner');
@@ -487,8 +489,14 @@
       errorMsg.style.display = 'none';
       setLoading(true);
 
-      google.script.run
-        .withSuccessHandler(function (res) {
+      fetch(`${WEB_APP_URL}?regNo=${encodeURIComponent(regNo)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(res => {
           setLoading(false);
           if (!res || !res.found) {
             showError((res && res.error) ? res.error : 'Student record not found.');
@@ -520,11 +528,10 @@
 
           document.getElementById('resultSection').style.display = 'block';
         })
-        .withFailureHandler(function () {
+        .catch(() => {
           setLoading(false);
           showError('A connection error occurred. Please try again.');
-        })
-        .getStudentMarks(regNo);
+        });
     }
   </script>
 </body>
